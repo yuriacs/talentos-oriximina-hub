@@ -28,3 +28,6 @@ dist-ssr
 server/.env
 server/dist
 server/uploads
+
+# Configuracao local do Claude Code
+.claude/
