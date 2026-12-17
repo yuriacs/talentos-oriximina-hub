@@ -25,6 +25,7 @@ import AdminReports from "./pages/admin/AdminReports";
 import AdminLogs from "./pages/admin/AdminLogs";
 import AdminCompanies from "./pages/admin/AdminCompanies";
 import AdminSurvey from "./pages/admin/AdminSurvey";
+import AdminNews from "./pages/admin/AdminNews";
 import DadosJuventude from "./pages/DadosJuventude";
 import CadastroEmpresa from "./pages/CadastroEmpresa";
 import EmpresasAmigas from "./pages/EmpresasAmigas";
@@ -68,6 +69,7 @@ const App = () => (
               <Route path="usuarios" element={<AdminUsers />} />
               <Route path="empresas" element={<AdminCompanies />} />
               <Route path="pesquisa" element={<AdminSurvey />} />
+              <Route path="noticias" element={<AdminNews />} />
               <Route path="denuncias" element={<AdminReports />} />
               <Route path="logs" element={<AdminLogs />} />
             </Route>

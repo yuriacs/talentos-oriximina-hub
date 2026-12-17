@@ -164,3 +164,25 @@ export const adminApi = {
   resetPassword: (userId: string) => request<{ temp_password: string }>('POST', '/api/admin/users/reset-password', { user_id: userId }),
   sendRecoveryLink: (email: string) => request('POST', '/api/admin/users/send-recovery-link', { email }),
 };
+
+// ---------------------------------------------------------------- notícias (admin)
+
+export interface InstagramPreview {
+  url: string;
+  title: string | null;
+  caption: string | null;
+  image_url: string | null;
+  image_path: string | null;
+  published_at: string | null;
+}
+
+export const newsApi = {
+  /** Lê título, data e imagem de uma postagem do Instagram (a imagem já fica salva no servidor) */
+  preview: (url: string) => request<InstagramPreview>('POST', '/api/admin/news/preview', { url }),
+  uploadImage(file: File) {
+    const form = new FormData();
+    form.append('file', file);
+    return request<{ path: string; publicUrl: string }>('POST', '/api/admin/news/image', form);
+  },
+  removeImages: (paths: string[]) => request('DELETE', '/api/admin/news/image', { paths }),
+};
