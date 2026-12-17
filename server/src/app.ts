@@ -12,6 +12,7 @@ import { authRoutes } from './routes/auth.js';
 import { dataRoutes } from './routes/data.js';
 import { storageRoutes } from './routes/storage.js';
 import { adminRoutes } from './routes/admin.js';
+import { newsRoutes } from './routes/news.js';
 
 // Redes internas: loopback, redes privadas e a rede do Docker
 const internal = new BlockList();
@@ -59,7 +60,7 @@ export async function buildApp() {
     request.user = await loadSessionUser(request);
   });
 
-  // Fotos e logos públicos
+  // Fotos, logos e imagens das notícias (públicos)
   await fs.mkdir(config.uploadsDir, { recursive: true });
   await app.register(fastifyStatic, {
     root: config.uploadsDir,
@@ -73,6 +74,7 @@ export async function buildApp() {
   await app.register(authRoutes);
   await app.register(dataRoutes);
   await app.register(adminRoutes);
+  await app.register(newsRoutes);
 
   app.get('/api/health', async () => ({ ok: true }));
 
