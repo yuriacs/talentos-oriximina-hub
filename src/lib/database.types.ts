@@ -738,6 +738,42 @@ export type Database = {
         }
         Relationships: []
       }
+      news_posts: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          image_path: string | null
+          image_url: string
+          instagram_url: string
+          is_active: boolean
+          published_at: string
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          image_path?: string | null
+          image_url: string
+          instagram_url: string
+          is_active?: boolean
+          published_at?: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          image_path?: string | null
+          image_url?: string
+          instagram_url?: string
+          is_active?: boolean
+          published_at?: string
+          title?: string
+        }
+        Relationships: []
+      }
       survey_responses: {
         Row: {
           answers: Json
