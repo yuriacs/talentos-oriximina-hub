@@ -156,6 +156,26 @@ d('API do Observatório', () => {
     expect((await app.inject({ url: '/api/auth/me', headers: { cookie } })).json().user).toBeNull();
   });
 
+  it('notícias: só admin publica e o público só vê as ativas', async () => {
+    const userCookie = await signup('hugo@exemplo.com', 'Hugo Lima');
+    const news = { table: 'news_posts', action: 'insert', values: { instagram_url: 'https://www.instagram.com/p/AAAAA1/', title: 'Oficina', image_url: '/uploads/news/a.jpg' } };
+    expect((await db(userCookie, news)).statusCode).toBe(400);
+    expect((await app.inject({ method: 'POST', url: '/api/admin/news/preview', headers: { ...H, cookie: userCookie }, payload: { url: 'https://www.instagram.com/p/AAAAA1/' } })).statusCode).toBe(403);
+
+    const adminCookie = await signup('iris@exemplo.com', 'Iris Melo');
+    const me = (await app.inject({ url: '/api/auth/me', headers: { cookie: adminCookie } })).json();
+    await pool.query("INSERT INTO user_roles (user_id, role) VALUES ($1, 'admin')", [me.user.id]);
+    expect((await db(adminCookie, news)).statusCode).toBe(200);
+    expect((await db(adminCookie, { ...news, values: { ...news.values, instagram_url: 'https://www.instagram.com/p/BBBBB2/', is_active: false } })).statusCode).toBe(200);
+    const bad = await app.inject({ method: 'POST', url: '/api/admin/news/preview', headers: { ...H, cookie: adminCookie }, payload: { url: 'https://exemplo.com/p/x' } });
+    expect(bad.statusCode).toBe(400);
+    const traversal = await app.inject({ method: 'DELETE', url: '/api/admin/news/image', headers: { ...H, cookie: adminCookie }, payload: { paths: ['news/../avatars/x.jpg'] } });
+    expect(traversal.statusCode).toBe(403);
+
+    const visible = (await app.inject({ method: 'POST', url: '/api/db', headers: H, payload: { table: 'news_posts', action: 'select' } })).json();
+    expect(visible.data.map((n: { instagram_url: string }) => n.instagram_url)).toEqual(['https://www.instagram.com/p/AAAAA1/']);
+  });
+
   it('impede quem não é admin de ler respostas da pesquisa', async () => {
     const cookie = await signup('gabi@exemplo.com', 'Gabi Costa');
     const res = (await db(cookie, { table: 'survey_responses', action: 'select' })).json();

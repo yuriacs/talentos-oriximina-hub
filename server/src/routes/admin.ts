@@ -6,7 +6,7 @@ import { asSystem } from '../db.js';
 import { createOneTimeToken, generateTempPassword, hashPassword, isAdmin, normalizeEmail } from '../auth.js';
 import { sendPasswordResetEmail } from '../mail.js';
 
-async function requireAdmin(request: FastifyRequest, reply: FastifyReply) {
+export async function requireAdmin(request: FastifyRequest, reply: FastifyReply) {
   if (!request.user) { reply.code(401).send({ message: 'Faça login' }); return false; }
   const ok = await asSystem((db) => isAdmin(db, request.user!.id));
   if (!ok) { reply.code(403).send({ message: 'Acesso restrito a administradores' }); return false; }
